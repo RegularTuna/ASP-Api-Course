@@ -1,4 +1,6 @@
 ﻿using APICatalogo.Context;
+using APICatalogo.DTOs;
+using APICatalogo.DTOs.Mappings;
 using APICatalogo.Filters;
 using APICatalogo.Models;
 using APICatalogo.Repositories;
@@ -15,7 +17,7 @@ public class CategoriasController : ControllerBase
     private readonly IUnitOfWork _uof;
     private readonly ILogger<CategoriasController> _logger;
 
-    public CategoriasController(IRepository<Categoria> repository, ILogger<CategoriasController> logger, IUnitOfWork uof)
+    public CategoriasController(IRepository<CategoriaDTO> repository, ILogger<CategoriasController> logger, IUnitOfWork uof)
     {
         //_repository = repository;
         _logger = logger;
@@ -23,14 +25,27 @@ public class CategoriasController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<IEnumerable<Categoria>> Get()
+    public ActionResult<IEnumerable<CategoriaDTO>> Get()
     {
         var categorias = _uof.CategoriaRepository.GetAll();
-        return Ok(categorias);
+        //manual
+        //var categoriasDto = new List<CategoriaDTO>();
+        //foreach(var categoria in categorias)
+        //{
+        //    var categoriaDto = new CategoriaDTO()
+        //    {
+        //        CategoriaId = categoria.CategoriaId,
+        //        Nome = categoria.Nome,
+        //        ImagemUrl = categoria.ImagemUrl
+        //    };
+        //    categoriasDto.Add(categoriaDto);
+        //}
+        var categoriasDto = categorias.ToCategoriaDTOList();
+        return Ok(categoriasDto);
     }
 
     [HttpGet("{id:int}", Name = "ObterCategoria")]
-    public ActionResult<Categoria> Get(int id)
+    public ActionResult<CategoriaDTO> Get(int id)
     {
         var categoria = _uof.CategoriaRepository.Get(c => c.CategoriaId == id);
 
@@ -39,40 +54,82 @@ public class CategoriasController : ControllerBase
             _logger.LogWarning($"Categoria com id= {id} não encontrada...");
             return NotFound($"Categoria com id= {id} não encontrada...");
         }
+
+        //var categoriaDto = new CategoriaDTO()
+        //{
+        //    CategoriaId = categoria.CategoriaId,
+        //    Nome = categoria.Nome,
+        //    ImagemUrl = categoria.ImagemUrl
+        //};
+        var categoriaDto = categoria.ToCategoriaDto();
         return Ok(categoria);
     }
 
     [HttpPost]
-    public ActionResult Post(Categoria categoria)
+    public ActionResult<CategoriaDTO> Post(CategoriaDTO categoriaDto)
     {
-        if (categoria is null)
+        if (categoriaDto is null)
         {
             _logger.LogWarning($"Dados inválidos...");
             return BadRequest("Dados inválidos");
         }
+
+        //var categoria = new Categoria()
+        //{
+        //    CategoriaId = categoriaDto.CategoriaId,
+        //    Nome = categoriaDto.Nome,
+        //    ImagemUrl = categoriaDto.ImagemUrl
+        //};
+        var categoria = categoriaDto.ToCategoria();
 
         var categoriaCriada = _uof.CategoriaRepository.Create(categoria);
         _uof.Commit();
 
-        return new CreatedAtRouteResult("ObterCategoria", new { id = categoria.CategoriaId }, categoriaCriada);
+        //var novaCategoriaDto = new CategoriaDTO()
+        //{
+        //    CategoriaId = categoriaCriada.CategoriaId,
+        //    Nome = categoriaCriada.Nome,
+        //    ImagemUrl = categoriaCriada.ImagemUrl
+        //};
+
+        var novaCategoriaDto = categoriaCriada.ToCategoriaDto();
+
+        return new CreatedAtRouteResult("ObterCategoria", new { id = novaCategoriaDto.CategoriaId }, novaCategoriaDto);
     }
 
     [HttpPut("{id:int}")]
-    public ActionResult Put(int id, Categoria categoria)
+    public ActionResult<CategoriaDTO> Put(int id, CategoriaDTO categoriaDto)
     {
-        if (id != categoria.CategoriaId)
+        if (id != categoriaDto.CategoriaId)
         {
             _logger.LogWarning($"Dados inválidos...");
             return BadRequest("Dados inválidos");
         }
 
-        _uof.CategoriaRepository.Update(categoria);
+        //var categoria = new Categoria()
+        //{
+        //    CategoriaId = categoriaDto.CategoriaId,
+        //    Nome = categoriaDto.Nome,
+        //    ImagemUrl = categoriaDto.ImagemUrl
+        //};
+        var categoria = categoriaDto.ToCategoria();
+
+        var categoriaAtualizada = _uof.CategoriaRepository.Update(categoria);
         _uof.Commit();
-        return Ok(categoria);
+
+        //var categoriaAtualizadaDto = new CategoriaDTO()
+        //{
+        //    CategoriaId = categoriaAtualizada.CategoriaId,
+        //    Nome = categoriaAtualizada .Nome,
+        //    ImagemUrl = categoriaAtualizada .ImagemUrl
+        //};
+        var categoriaAtualizadaDto = categoriaAtualizada.ToCategoriaDto();
+
+        return Ok(categoriaAtualizadaDto);
     }
 
     [HttpDelete("{id:int}")]
-    public ActionResult Delete(int id)
+    public ActionResult<CategoriaDTO> Delete(int id)
     {
         var categoria = _uof.CategoriaRepository.Get(c => c.CategoriaId == id);
 
@@ -84,6 +141,14 @@ public class CategoriasController : ControllerBase
 
         var categoriaExcluida = _uof.CategoriaRepository.Delete(categoria);
         _uof.Commit();
-        return Ok(categoriaExcluida);
+
+        //var categoriaExcluidaDto = new CategoriaDTO()
+        //{
+        //    CategoriaId = categoriaExcluida.CategoriaId,
+        //    Nome = categoriaExcluida.Nome,
+        //    ImagemUrl = categoriaExcluida.ImagemUrl
+        //};
+        var categoriaExcluidaDto = categoria.ToCategoriaDto();
+        return Ok(categoriaExcluidaDto);
     }
 }
