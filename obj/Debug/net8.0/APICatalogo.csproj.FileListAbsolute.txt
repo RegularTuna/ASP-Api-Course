@@ -476,3 +476,6 @@ C:\Estudamento\ASP\20_Otimizacao_N8\APICatalogo\obj\Debug\net8.0\refint\APICatal
 C:\Estudamento\ASP\20_Otimizacao_N8\APICatalogo\obj\Debug\net8.0\APICatalogo.pdb
 C:\Estudamento\ASP\20_Otimizacao_N8\APICatalogo\obj\Debug\net8.0\APICatalogo.genruntimeconfig.cache
 C:\Estudamento\ASP\20_Otimizacao_N8\APICatalogo\obj\Debug\net8.0\ref\APICatalogo.dll
+C:\Estudamento\ASP\20_Otimizacao_N8\APICatalogo\bin\Debug\net8.0\JetBrains.Annotations.dll
+C:\Estudamento\ASP\20_Otimizacao_N8\APICatalogo\bin\Debug\net8.0\X.PagedList.dll
+C:\Estudamento\ASP\20_Otimizacao_N8\APICatalogo\bin\Debug\net8.0\X.PagedList.Mvc.Core.dll
